@@ -1,16 +1,13 @@
 {
-  "version": "1.3.1",
-  "date": "2026-11-24",
+  "version": "1.4.0",
+  "date": "2026-12-04",
   "name": "ThrowLab for Autodarts",
   "repo": "https://github.com/p4d1/throwlab-for-autodarts",
   "changelog": [
-    "Never Ending: Phase 2 standardmäßig auf 'Flexibel' gestellt (alle gängigen Check- & Stellwege wie 52→12→D20, 70→10→60, 63→3→60 erlaubt)",
-    "Never Ending: Doppel-Schutz ab Rest ≤ 50 – Aus-Würfe beim Zielen aufs Doppel geben keine +50/+100 Zusatz-Strafe mehr",
-    "Rebranding zu ThrowLab for Autodarts mit eigenem Icon & Repository",
-    "Neues Trainingsspiel: Never Ending (501 Double Out mit konfigurierbaren Sektor- & Aus-Strafen)",
-    "Neues Trainingsspiel: JDC Challenge (3 Phasen inkl. Shanghai-Bonus & Shirt-Wertung)",
-    "Light Mode, DE/EN Sprachumschaltung & schlankere Kopfzeile mit Quick-Menü",
-    "Kontraststärkere Hervorhebung dunkler Felder auf dem Live-Board",
-    "Integrierter Git / GitHub Versions- & Update-Prüfer (1-Klick-Update)"
+    "Komplettes Autodarts-UI-Redesign: Midnight-Navy-Hintergrund, ruhige Charcoal-Cards (#1b1e26) & Royal-Blue-Buttons (#2563eb) ohne bunte Neon-/Emoji-Überladung",
+    "Schlichtes In-Game-Layout wie in Autodarts: 3-Dart-Leiste oben mit weißen Dart-Silhouetten, kompakte Spielerkarte im Autodarts-Verlauf links & großes freistehendes Dartboard mittig",
+    "Neue untere Steuerleiste unterm Board (Smart-Zoom, Board-Reset, Undo & Weiter) sowie Tastatur-Shortcuts (Space/Enter, Backspace/U, Z, R, Esc)",
+    "Einstellbarer Spielername im Einstellungs-Menü sowie überarbeitete Statistik-Ansicht mit Modus-Filter-Pills",
+    "Never Ending: Phase 2 standardmäßig auf 'Flexibel' & Doppel-Schutz ab Rest ≤ 50"
   ]
 }
