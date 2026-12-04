@@ -10,6 +10,7 @@ Lokaler Server & CORS-Proxy für den AutoDarts Trainer (Windows, macOS & Linux).
 
 import http.server
 import io
+import ipaddress
 import json
 import os
 import re
@@ -23,6 +24,8 @@ import zipfile
 
 PORT = 8075
 AUTODARTS_DEFAULT = "http://127.0.0.1:3180"
+MAX_BODY_BYTES = 1048576  # 1 MB
+MAX_ZIP_BYTES = 20 * 1024 * 1024  # 20 MB
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 os.chdir(BASE_DIR)
@@ -34,7 +37,22 @@ def read_local_version():
         with open(version_path, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"version": "1.4.3", "name": "ThrowLab for Autodarts"}
+        return {"version": "1.4.4", "name": "ThrowLab for Autodarts"}
+
+
+def is_safe_autodarts_target(url_str):
+    """Allow only localhost or private LAN HTTP/HTTPS targets to prevent SSRF."""
+    try:
+        parsed = urllib.parse.urlparse(url_str)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return False
+        host = parsed.hostname.lower()
+        if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local"):
+            return True
+        ip = ipaddress.ip_address(host)
+        return (not ip.is_link_local) and (ip.is_loopback or ip.is_private)
+    except Exception:
+        return False
 
 
 def parse_semver(ver_str):
@@ -271,7 +289,9 @@ class DartTrainerHandler(http.server.SimpleHTTPRequestHandler):
         try:
             req = urllib.request.Request(zip_url, headers={"User-Agent": "AutoDarts-Trainer-Updater"})
             with urllib.request.urlopen(req, timeout=20) as resp:
-                zip_bytes = resp.read()
+                zip_bytes = resp.read(MAX_ZIP_BYTES + 1)
+                if len(zip_bytes) > MAX_ZIP_BYTES:
+                    raise ValueError("Update-Archiv überschreitet das 20-MB-Limit.")
 
             allowed_files = {
                 "index.html",
@@ -318,8 +338,8 @@ class DartTrainerHandler(http.server.SimpleHTTPRequestHandler):
 
     def proxy_to_autodarts(self, method):
         target_base = self.headers.get("X-Autodarts-Target", AUTODARTS_DEFAULT).rstrip("/")
-        if not (target_base.startswith("http://") or target_base.startswith("https://")):
-            self.send_json(400, {"error": "Ungültige Ziel-URL"})
+        if not is_safe_autodarts_target(target_base):
+            self.send_json(400, {"error": "Ungültige oder nicht-lokale Ziel-URL"})
             return
 
         target_url = f"{target_base}{self.path}"
@@ -327,7 +347,7 @@ class DartTrainerHandler(http.server.SimpleHTTPRequestHandler):
         try:
             body = None
             if method in ("POST", "PUT"):
-                content_len = int(self.headers.get("Content-Length", 0))
+                content_len = min(max(0, int(self.headers.get("Content-Length", 0))), MAX_BODY_BYTES)
                 body = self.rfile.read(content_len) if content_len > 0 else b""
 
             req_headers = {"Accept": "application/json"}
