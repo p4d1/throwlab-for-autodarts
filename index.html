@@ -236,7 +236,7 @@
                     <span class="font-display text-xl sm:text-2xl font-extrabold tracking-wide text-white leading-none">THROWLAB</span>
                     <span class="hidden md:inline text-[10px] font-semibold uppercase tracking-widest text-slate-400">AUTODARTS</span>
                     <button type="button" onclick="openSettingsModal('update')" id="header-version-badge" title="Version & Git-Updates prüfen" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-slate-400 hover:text-white border border-white/[0.07] transition">
-                        v1.4.1
+                        v1.4.2
                     </button>
                     <button type="button" onclick="openSettingsModal('update')" id="header-update-pill" class="hidden items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         Update
@@ -495,30 +495,30 @@
                 <div class="flex-1 w-full flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-10 xl:gap-14 min-h-0">
 
                     <!-- Left Column: Autodarts Signature Player Score Card + Attached Mini History -->
-                    <div class="w-full max-w-[460px] lg:w-[270px] xl:w-[300px] shrink-0 flex flex-col gap-2.5 order-2 lg:order-1">
+                    <div class="w-full max-w-[460px] lg:w-[320px] xl:w-[360px] shrink-0 flex flex-col gap-3 order-2 lg:order-1">
                         <div class="rounded-2xl overflow-hidden shadow-2xl border border-white/[0.08] bg-cardbg">
                             <!-- Top Purple/Pink Gradient Hero (Clean, no player name pill) -->
                             <div id="player-hero-card" class="ad-player-gradient px-5 py-6 text-center transition-all duration-300">
                                 <!-- Giant Primary Value + Dark Context Pill -->
-                                <div class="flex items-center justify-center gap-2.5 mb-2">
-                                    <span id="player-hero-value" class="text-6xl sm:text-7xl font-black text-white keep-white tracking-tight leading-none tabular-nums">20</span>
-                                    <span id="player-hero-pill" class="px-2 py-0.5 rounded-md bg-black/55 text-white keep-white font-mono font-bold text-xs sm:text-sm tabular-nums">1/10</span>
+                                <div class="flex items-center justify-center gap-3 mb-2.5">
+                                    <span id="player-hero-value" class="text-6xl sm:text-7xl xl:text-8xl font-black text-white keep-white tracking-tight leading-none tabular-nums">20</span>
+                                    <span id="player-hero-pill" class="px-2.5 py-1 rounded-md bg-black/55 text-white keep-white font-mono font-bold text-sm sm:text-base tabular-nums">1/10</span>
                                 </div>
 
                                 <!-- Concise Sub-Metrics (Hit%, Checkout Guide, or Safe-Zone) -->
-                                <div id="player-hero-sub1" class="text-xs sm:text-sm font-semibold text-white/95 keep-white truncate">
+                                <div id="player-hero-sub1" class="text-sm sm:text-base font-bold text-white/95 keep-white truncate">
                                     Hit% 0.0%
                                 </div>
-                                <div id="player-hero-sub2" class="text-[11px] font-medium text-white/75 keep-white mt-1 flex items-center justify-center gap-1.5 truncate">
-                                    <svg class="w-3.5 h-3.5 opacity-80 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 18 2.5-6.5L19.5 12 3 3z"/></svg>
+                                <div id="player-hero-sub2" class="text-xs sm:text-sm font-semibold text-white/85 keep-white mt-1.5 flex items-center justify-center gap-1.5 truncate">
+                                    <svg class="w-4 h-4 opacity-85 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 18 2.5-6.5L19.5 12 3 3z"/></svg>
                                     <span id="player-hero-darts-info" class="keep-white">0</span>
                                 </div>
                             </div>
 
                             <!-- Attached Dark Turn History List -->
-                            <div class="bg-cardbg border-t border-black/30 px-3 py-2.5">
-                                <div class="max-h-[190px] min-h-[84px] overflow-y-auto custom-scroll pr-0.5">
-                                    <table class="w-full text-[11px] font-mono text-left">
+                            <div class="bg-cardbg border-t border-black/30 px-3.5 py-3">
+                                <div class="max-h-[200px] min-h-[88px] overflow-y-auto custom-scroll pr-0.5">
+                                    <table class="w-full text-xs sm:text-[13px] font-mono text-left">
                                         <tbody id="live-round-tbody" class="divide-y divide-white/[0.05] text-slate-300">
                                             <!-- Filled dynamically -->
                                         </tbody>
@@ -527,54 +527,54 @@
                             </div>
                         </div>
 
-                        <!-- Compact Around-the-World Sequence Bar (Only visible in Around mode) -->
-                        <div id="around-roadmap-container" class="hidden bg-cardbg rounded-xl border border-white/[0.07] px-3 py-2">
-                            <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono text-slate-400">
-                                <span class="uppercase tracking-wider font-semibold text-slate-300">Reihenfolge</span>
-                                <span id="around-roadmap-progress-text">1 / 21</span>
+                        <!-- Around-the-World Sequence Grid (Wrapped rows, no scrollbar) -->
+                        <div id="around-roadmap-container" class="hidden bg-cardbg rounded-xl border border-white/[0.07] px-3.5 py-3">
+                            <div class="flex items-center justify-between mb-2 text-xs font-mono text-slate-400">
+                                <span class="uppercase tracking-wider font-semibold text-slate-200">Reihenfolge</span>
+                                <span id="around-roadmap-progress-text" class="font-semibold text-slate-300">1 / 21</span>
                             </div>
-                            <div id="around-roadmap-pills" class="flex items-center gap-1 overflow-x-auto pb-0.5 font-mono text-[10px] custom-scroll"></div>
+                            <div id="around-roadmap-pills" class="grid grid-cols-7 gap-1.5 font-mono text-[11px] sm:text-xs"></div>
                         </div>
                     </div>
 
                     <!-- Board Column: 3-Dart Bar (centered right over Board) + Giant Board + Bottom Bar -->
-                    <div class="flex flex-col items-center justify-between lg:h-full w-full lg:w-auto gap-2 order-1 lg:order-2 py-0.5">
+                    <div class="flex flex-col items-center justify-between lg:h-full w-full lg:w-auto gap-3 lg:gap-4 order-1 lg:order-2 py-1">
 
                         <!-- Top: 3-Dart Turn Bar (100% horizontally centered above the Dartboard) -->
-                        <div class="w-full max-w-[680px] bg-cardbg rounded-xl border border-white/[0.07] h-12 sm:h-13 flex items-stretch overflow-hidden shadow-xl shrink-0">
+                        <div class="w-full max-w-[740px] bg-cardbg rounded-xl border border-white/[0.07] h-14 sm:h-16 flex items-stretch overflow-hidden shadow-xl shrink-0">
                             <!-- Dart 1 -->
                             <button type="button" onclick="openDartCorrectionModal(0)" id="dart-slot-0" class="dart-slot flex-1 flex flex-col items-center justify-center border-r border-white/[0.05] hover:bg-white/[0.04] transition-all cursor-pointer px-2 relative" title="Dart 1 korrigieren">
-                                <svg class="slot-dart-svg w-11 h-3.5 text-white/85" viewBox="0 0 64 16" fill="currentColor">
+                                <svg class="slot-dart-svg w-14 h-4 text-white/85" viewBox="0 0 64 16" fill="currentColor">
                                     <path d="M2 8 L14 3 L20 6.5 L42 6.8 L48 7.5 L62 8 L48 8.5 L42 9.2 L20 9.5 L14 13 Z"/>
                                     <circle cx="14" cy="8" r="3.2"/>
                                 </svg>
-                                <span class="slot-badge hidden text-lg sm:text-xl font-extrabold font-mono text-white leading-none">-</span>
-                                <span class="slot-points hidden text-[10px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
+                                <span class="slot-badge hidden text-xl sm:text-2xl font-extrabold font-mono text-white leading-none">-</span>
+                                <span class="slot-points hidden text-[11px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
                             </button>
 
                             <!-- Dart 2 -->
                             <button type="button" onclick="openDartCorrectionModal(1)" id="dart-slot-1" class="dart-slot flex-1 flex flex-col items-center justify-center border-r border-white/[0.05] hover:bg-white/[0.04] transition-all cursor-pointer px-2 relative opacity-45" title="Dart 2 korrigieren">
-                                <svg class="slot-dart-svg w-11 h-3.5 text-white/85" viewBox="0 0 64 16" fill="currentColor">
+                                <svg class="slot-dart-svg w-14 h-4 text-white/85" viewBox="0 0 64 16" fill="currentColor">
                                     <path d="M2 8 L14 3 L20 6.5 L42 6.8 L48 7.5 L62 8 L48 8.5 L42 9.2 L20 9.5 L14 13 Z"/>
                                     <circle cx="14" cy="8" r="3.2"/>
                                 </svg>
-                                <span class="slot-badge hidden text-lg sm:text-xl font-extrabold font-mono text-white leading-none">-</span>
-                                <span class="slot-points hidden text-[10px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
+                                <span class="slot-badge hidden text-xl sm:text-2xl font-extrabold font-mono text-white leading-none">-</span>
+                                <span class="slot-points hidden text-[11px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
                             </button>
 
                             <!-- Dart 3 -->
                             <button type="button" onclick="openDartCorrectionModal(2)" id="dart-slot-2" class="dart-slot flex-1 flex flex-col items-center justify-center border-r border-white/[0.07] hover:bg-white/[0.04] transition-all cursor-pointer px-2 relative opacity-45" title="Dart 3 korrigieren">
-                                <svg class="slot-dart-svg w-11 h-3.5 text-white/85" viewBox="0 0 64 16" fill="currentColor">
+                                <svg class="slot-dart-svg w-14 h-4 text-white/85" viewBox="0 0 64 16" fill="currentColor">
                                     <path d="M2 8 L14 3 L20 6.5 L42 6.8 L48 7.5 L62 8 L48 8.5 L42 9.2 L20 9.5 L14 13 Z"/>
                                     <circle cx="14" cy="8" r="3.2"/>
                                 </svg>
-                                <span class="slot-badge hidden text-lg sm:text-xl font-extrabold font-mono text-white leading-none">-</span>
-                                <span class="slot-points hidden text-[10px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
+                                <span class="slot-badge hidden text-xl sm:text-2xl font-extrabold font-mono text-white leading-none">-</span>
+                                <span class="slot-points hidden text-[11px] font-mono font-semibold text-slate-400 leading-none mt-0.5"></span>
                             </button>
 
                             <!-- Turn Total Box -->
-                            <div class="w-20 sm:w-24 bg-[#232732] flex items-center justify-center px-2 shrink-0">
-                                <span id="active-round-points" class="text-xl sm:text-2xl font-black font-sans text-white tabular-nums">0</span>
+                            <div class="w-24 sm:w-28 bg-[#232732] flex items-center justify-center px-2 shrink-0">
+                                <span id="active-round-points" class="text-2xl sm:text-3xl font-black font-sans text-white tabular-nums">0</span>
                             </div>
                         </div>
 
@@ -592,7 +592,7 @@
                             </div>
 
                             <!-- Large Freestanding SVG Dartboard utilizing full monitor height -->
-                            <div class="relative w-[min(88vw,480px)] sm:w-[min(84vw,580px)] lg:w-[min(78vh,64vw)] max-w-[820px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
+                            <div class="relative w-[min(90vw,500px)] sm:w-[min(86vw,620px)] lg:w-[min(74vh,64vw)] xl:w-[min(76vh,66vw)] max-w-[920px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
                                 <svg id="dartboard-svg" viewBox="-220 -220 440 440" class="w-full h-full board-rim-ready transition-all duration-300">
                                     <!-- Base board rendered via JS -->
                                 </svg>
@@ -603,7 +603,7 @@
                         </div>
 
                         <!-- Bottom: Sleek Autodarts Bottom Control Bar anchored under the Board -->
-                        <div class="w-full max-w-[680px] bg-[#121f3d]/90 border border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-3 shadow-lg shrink-0">
+                        <div class="w-full max-w-[740px] bg-[#121f3d]/90 border border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-3 shadow-lg shrink-0">
                             <span id="live-coords-text" class="text-[11px] font-mono text-slate-400 truncate"></span>
 
                             <!-- Right Turn Controls: Undo + Weiter -->
@@ -1232,7 +1232,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-semibold text-slate-300">Version & Updates</span>
-                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.1</span>
+                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.2</span>
                         </div>
                         <button type="button" id="btn-check-updates" onclick="checkForAppUpdates(true)" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
                             Prüfen
@@ -1267,7 +1267,7 @@
         // THROWLAB FOR AUTODARTS - LOCAL ENGINE & AUTODARTS INTEGRATION
         // =========================================================================
 
-        const APP_VERSION = '1.4.1';
+        const APP_VERSION = '1.4.2';
 
         function getDefaultHost() {
             const saved = localStorage.getItem('autodarts_host');
@@ -1699,25 +1699,21 @@
                 const pill = document.createElement('div');
                 pill.id = `roadmap-pill-${idx}`;
                 if (isCurrent) {
-                    pill.className = 'px-2 py-0.5 rounded bg-adblue text-white keep-white font-bold shrink-0 text-center';
+                    pill.className = 'py-1 rounded bg-adblue text-white keep-white font-bold text-center';
                     pill.textContent = label;
                 } else if (isPast) {
                     const rnd = gameState.completedRounds[idx];
                     const hits = rnd ? rnd.throws.filter(t => t.isHit).length : 0;
                     const hitClass = (hits > 0) ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : 'bg-white/[0.03] border-white/5 text-slate-500 line-through';
-                    pill.className = `px-1.5 py-0.5 rounded border shrink-0 text-center ${hitClass}`;
-                    pill.textContent = `${label} (${hits})`;
+                    pill.className = `py-1 rounded border text-center ${hitClass}`;
+                    pill.textContent = label;
+                    pill.title = `${label}: ${hits} Treffer`;
                 } else {
-                    pill.className = 'px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/5 text-slate-400 shrink-0 text-center';
+                    pill.className = 'py-1 rounded bg-white/[0.03] border border-white/5 text-slate-400 text-center';
                     pill.textContent = label;
                 }
                 pillsBox.appendChild(pill);
             });
-
-            const activeElem = document.getElementById(`roadmap-pill-${gameState.currentRound - 1}`);
-            if (activeElem) {
-                activeElem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
         }
 
         function renderLadderHelper() {
@@ -2234,7 +2230,7 @@
             }
             if (mainEl) {
                 mainEl.className = active
-                    ? 'flex-1 w-full lg:h-screen lg:overflow-hidden px-3 sm:px-6 py-2 flex flex-col'
+                    ? 'flex-1 w-full lg:h-screen lg:overflow-hidden px-3 sm:px-6 py-3 lg:py-4 flex flex-col'
                     : 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col';
             }
         }
