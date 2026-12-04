@@ -63,44 +63,51 @@
             background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%);
         }
         .board-rim-ready {
-            filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.42)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.45)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
         }
         .board-rim-takeout {
-            filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.55)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.6)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
         }
         .board-rim-offline {
-            filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.35)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.6)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
         }
-        /* Autodarts-style lime-green & cream segment illumination */
-        .glow-target {
-            fill: #78cc3b !important;
-            stroke: #a3e635 !important;
-            stroke-width: 1.1px !important;
-            filter: drop-shadow(0 0 8px rgba(132, 204, 22, 0.55)) !important;
-        }
+        /* True-Color Segment Highlighting: dark sectors stay dark+red, light sectors stay cream+green */
         .board-dimmed {
-            opacity: 0.25 !important;
-            filter: saturate(0.35) brightness(0.45) !important;
+            opacity: 0.15 !important;
+            filter: grayscale(0.92) brightness(0.32) !important;
             transition: opacity 0.22s ease, filter 0.22s ease;
         }
         .board-highlighted {
             opacity: 1 !important;
-            filter: none !important;
-            transition: opacity 0.22s ease;
+            transition: opacity 0.22s ease, filter 0.22s ease;
         }
         .active-target-single-dark {
-            fill: #ebdc96 !important;
-            stroke: #d4c16a !important;
-            stroke-width: 0.9px !important;
+            fill: #1b2230 !important;
+            stroke: #e2e8f0 !important;
+            stroke-width: 1.35px !important;
+            filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.22)) !important;
         }
         .active-target-single-light {
-            fill: #f2e4a1 !important;
-            stroke: #d4c16a !important;
-            stroke-width: 0.9px !important;
+            fill: #f3e7d2 !important;
+            stroke: #ffffff !important;
+            stroke-width: 1.25px !important;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.22)) !important;
+        }
+        .active-target-ring-red {
+            fill: #ef4444 !important;
+            stroke: #fecaca !important;
+            stroke-width: 1.35px !important;
+            filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.65)) !important;
+        }
+        .active-target-ring-green {
+            fill: #22c55e !important;
+            stroke: #bbf7d0 !important;
+            stroke-width: 1.35px !important;
+            filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.65)) !important;
         }
         .active-sector-supporting {
-            opacity: 0.42 !important;
-            filter: saturate(0.5) brightness(0.75) !important;
+            opacity: 0.38 !important;
+            filter: saturate(0.65) brightness(0.8) !important;
         }
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
@@ -194,22 +201,9 @@
             background: rgba(15, 23, 42, 0.2);
         }
 
-        /* Subtle Edge Indicator (Takeout / Error only) */
+        /* Board status is indicated directly on the dartboard rim (no browser frame glow) */
         #board-edge-glow {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 60;
-            transition: box-shadow 0.3s ease, opacity 0.3s ease;
-        }
-        #board-edge-glow.edge-glow-green {
-            box-shadow: none;
-        }
-        #board-edge-glow.edge-glow-yellow {
-            box-shadow: inset 0 0 36px 2px rgba(250, 204, 21, 0.28);
-        }
-        #board-edge-glow.edge-glow-red {
-            box-shadow: inset 0 0 36px 2px rgba(239, 68, 68, 0.32);
+            display: none;
         }
     </style>
 </head>
@@ -242,7 +236,7 @@
                     <span class="font-display text-xl sm:text-2xl font-extrabold tracking-wide text-white leading-none">THROWLAB</span>
                     <span class="hidden md:inline text-[10px] font-semibold uppercase tracking-widest text-slate-400">AUTODARTS</span>
                     <button type="button" onclick="openSettingsModal('update')" id="header-version-badge" title="Version & Git-Updates prüfen" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-slate-400 hover:text-white border border-white/[0.07] transition">
-                        v1.4.0
+                        v1.4.1
                     </button>
                     <button type="button" onclick="openSettingsModal('update')" id="header-update-pill" class="hidden items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         Update
@@ -260,81 +254,24 @@
                 </button>
             </nav>
 
-            <!-- Right Controls: Board Status + Player Pill + Settings Menu -->
+            <!-- Right Control: Single Unified Board Status & Settings Button -->
             <div class="flex items-center gap-2 relative">
                 <!-- Legacy hidden cancel ref (in-game uses top-left '< Verlassen') -->
                 <button id="nav-cancel-btn" onclick="confirmCancelGame()" class="hidden"></button>
 
-                <!-- Quick Start Board Button (Visible when connected but stopped) -->
-                <button type="button" id="header-btn-start-board" onclick="startBoardViaApi()" class="hidden px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-medium items-center gap-1.5 transition-all" title="Autodarts Kamera-Erkennung starten">
-                    <svg class="w-3 h-3 fill-current" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
-                    <span class="hidden md:inline">Board starten</span>
-                </button>
-
-                <!-- Autodarts Status Pill -->
-                <button onclick="openSettingsModal()" id="status-pill" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-white/[0.04] border-white/[0.08] text-slate-300 hover:border-white/20" title="Board-Steuerung, Spieler & Updates">
-                    <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="status-text" class="hidden sm:inline">Verbinde...</span>
-                </button>
-
-                <!-- Player Badge -->
-                <button type="button" onclick="openSettingsModal()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] text-xs font-display font-bold tracking-wider uppercase text-slate-200 transition-colors" title="Spielername ändern">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span id="header-player-name">P4DI</span>
-                </button>
-
-                <!-- Compact Quick-Menu Button -->
-                <button type="button" id="header-menu-btn" onclick="toggleHeaderMenu(event)" class="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all" title="Menü & Einstellungen">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Unified Status + Settings Button -->
+                <button type="button" onclick="openSettingsModal()" id="status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-white/[0.04] border-white/[0.08] text-slate-300 hover:border-white/20" title="Board-Steuerung & Einstellungen">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <span id="status-text">Verbinde...</span>
+                    <span class="w-px h-3.5 bg-white/15"></span>
+                    <svg class="w-3.5 h-3.5 opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                     </svg>
                 </button>
-
-                <!-- Quick-Menu Popover -->
-                <div id="header-quick-menu" class="hidden absolute right-0 top-full mt-2 w-52 rounded-xl bg-cardbg border border-white/10 shadow-2xl p-1.5 z-50 space-y-0.5">
-                    <button type="button" id="header-btn-reset-board" onclick="resetBoardViaApi(); closeHeaderMenu();" class="w-full px-3 py-2 rounded-lg hover:bg-white/[0.06] text-slate-200 text-xs font-medium flex items-center justify-between transition-all">
-                        <span>Board Reset</span>
-                        <span class="text-[10px] font-mono text-slate-500">R</span>
-                    </button>
-                    <button type="button" id="header-btn-lang" onclick="toggleLanguage()" class="w-full px-3 py-2 rounded-lg hover:bg-white/[0.06] text-slate-200 text-xs font-medium flex items-center justify-between transition-all">
-                        <span>Sprache</span>
-                        <span id="header-lang-label" class="font-mono text-[11px] font-semibold text-slate-400">DE</span>
-                    </button>
-                    <button type="button" id="header-btn-theme" onclick="toggleTheme()" class="w-full px-3 py-2 rounded-lg hover:bg-white/[0.06] text-slate-200 text-xs font-medium flex items-center justify-between transition-all">
-                        <span>Ansicht</span>
-                        <span id="header-theme-icon" class="font-mono text-[11px] text-slate-400">Dark</span>
-                    </button>
-                    <div class="border-t border-white/[0.07] my-1"></div>
-                    <button type="button" onclick="closeHeaderMenu(); openSettingsModal();" class="w-full px-3 py-2 rounded-lg hover:bg-adblue/15 text-blue-400 text-xs font-semibold flex items-center justify-between transition-all">
-                        <span>Einstellungen & Board</span>
-                        <span>→</span>
-                    </button>
-                </div>
             </div>
         </div>
     </header>
-
-    <!-- Subtle Warning Banner when Autodarts System is connected, but the Board is Stopped -->
-    <div id="board-stopped-banner" class="hidden bg-amber-500/10 border-b border-amber-500/25 px-4 sm:px-6 py-2">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-amber-300 font-mono font-semibold text-[11px]">GESTOPPT</span>
-                <span class="text-slate-200">Autodarts-Board ist aktuell gestoppt (<code class="font-mono text-amber-300">stopped</code>).</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="startBoardViaApi()" class="px-3 py-1 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs transition">
-                    Board starten
-                </button>
-                <button type="button" onclick="resetBoardViaApi()" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-white/10 text-slate-300 border border-white/10 font-medium text-xs transition">
-                    Reset
-                </button>
-                <button type="button" onclick="openSettingsModal()" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-white/10 text-slate-300 border border-white/10 font-medium text-xs transition">
-                    Einstellungen
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- Main Content Area -->
     <main id="main-content-area" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col">
@@ -374,9 +311,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-segment-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">Feld 20 · 10 Runden</span>
-                            <button type="button" onclick="openSegmentConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openSegmentConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startSegmentGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -399,9 +335,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-around-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">Vorwärts · 63 Darts</span>
-                            <button type="button" onclick="openAroundConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openAroundConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startAroundGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -424,9 +359,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-ladder-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">Start 41 · 10 Runden</span>
-                            <button type="button" onclick="openLadderConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openLadderConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startLadderGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -449,9 +383,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-bobs-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">Start 27 · K.O. Modus</span>
-                            <button type="button" onclick="openBobsConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openBobsConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startBobsGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -474,9 +407,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-halve-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">7 Runden · 21 Darts</span>
-                            <button type="button" onclick="openHalveConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openHalveConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startHalveGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -520,9 +452,8 @@
 
                         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end shrink-0">
                             <span id="card-setup-neverending-summary" class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-slate-300 whitespace-nowrap">501 DO · Strafe 2×</span>
-                            <button type="button" onclick="openNeverEndingConfigModal()" class="px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.06] text-slate-200 border border-white/15 font-medium text-xs transition-all flex items-center gap-1.5" title="Einstellungen bearbeiten">
-                                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span class="hidden sm:inline">Anpassen</span>
+                            <button type="button" onclick="openNeverEndingConfigModal()" class="w-9 h-9 rounded-lg bg-transparent hover:bg-white/[0.07] text-slate-300 hover:text-white border border-white/15 flex items-center justify-center transition-all shrink-0" title="Bearbeiten">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             </button>
                             <button type="button" onclick="startNeverEndingGameDirect()" class="px-4 py-2 rounded-lg bg-adblue hover:bg-adbluehover text-white keep-white font-semibold text-xs sm:text-sm transition-all shrink-0">
                                 Starten
@@ -532,13 +463,12 @@
                 </div>
             </div>
 
-            <!-- ACTIVE GAMEPLAY INTERFACE (Autodarts Clean Arena Layout) -->
-            <div id="game-active-card" class="hidden flex-1 flex flex-col justify-between gap-3 relative min-h-[calc(100vh-2rem)]">
+            <!-- ACTIVE GAMEPLAY INTERFACE (Autodarts Full-Viewport Arena Layout) -->
+            <div id="game-active-card" class="hidden flex-1 flex flex-col relative w-full h-full">
 
-                <!-- Minimal Top Bar: Left (< Verlassen + Mode Pills) | Center (3-Dart Turn Bar) | Right (Board Status + Gear) -->
-                <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-3 pt-0.5">
-                    <!-- Left: Leave & Mode Pills -->
-                    <div class="lg:col-span-3 flex flex-wrap lg:flex-col items-center lg:items-start justify-between lg:justify-center gap-1.5">
+                <!-- Corner Controls: Top-Left (< Verlassen + Mode Pills) & Top-Right (Single Status/Settings Button) -->
+                <div class="w-full flex items-start justify-between gap-2 pb-2 lg:pb-0 lg:pointer-events-none">
+                    <div class="lg:fixed lg:top-3.5 lg:left-5 z-30 flex flex-wrap lg:flex-col items-center lg:items-start gap-1.5 lg:pointer-events-auto">
                         <button type="button" onclick="confirmCancelGame()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors py-0.5">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                             <span>Verlassen</span>
@@ -550,9 +480,68 @@
                         </div>
                     </div>
 
-                    <!-- Center: Sleek Autodarts 3-Dart Turn Bar -->
-                    <div class="lg:col-span-6 flex justify-center w-full">
-                        <div class="w-full max-w-[540px] bg-cardbg rounded-xl border border-white/[0.07] h-12 sm:h-14 flex items-stretch overflow-hidden shadow-xl">
+                    <!-- Single Unified Top-Right Status + Settings Button -->
+                    <div class="lg:fixed lg:top-3.5 lg:right-5 z-30 flex items-center lg:pointer-events-auto">
+                        <button type="button" onclick="openSettingsModal()" id="ingame-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cardbg/90 border border-white/[0.08] hover:border-white/20 text-xs font-medium text-slate-200 transition-all shadow-lg" title="Board-Steuerung & Einstellungen">
+                            <span id="ingame-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span id="ingame-status-text" class="text-[11px] font-medium">Board aktiv</span>
+                            <span class="w-px h-3.5 bg-white/15"></span>
+                            <svg class="w-3.5 h-3.5 opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Full-Viewport Arena: Left Player Score Card + Right Board Column (3-Dart Bar -> Giant Board -> Bottom Bar) -->
+                <div class="flex-1 w-full flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-10 xl:gap-14 min-h-0">
+
+                    <!-- Left Column: Autodarts Signature Player Score Card + Attached Mini History -->
+                    <div class="w-full max-w-[460px] lg:w-[270px] xl:w-[300px] shrink-0 flex flex-col gap-2.5 order-2 lg:order-1">
+                        <div class="rounded-2xl overflow-hidden shadow-2xl border border-white/[0.08] bg-cardbg">
+                            <!-- Top Purple/Pink Gradient Hero (Clean, no player name pill) -->
+                            <div id="player-hero-card" class="ad-player-gradient px-5 py-6 text-center transition-all duration-300">
+                                <!-- Giant Primary Value + Dark Context Pill -->
+                                <div class="flex items-center justify-center gap-2.5 mb-2">
+                                    <span id="player-hero-value" class="text-6xl sm:text-7xl font-black text-white keep-white tracking-tight leading-none tabular-nums">20</span>
+                                    <span id="player-hero-pill" class="px-2 py-0.5 rounded-md bg-black/55 text-white keep-white font-mono font-bold text-xs sm:text-sm tabular-nums">1/10</span>
+                                </div>
+
+                                <!-- Concise Sub-Metrics (Hit%, Checkout Guide, or Safe-Zone) -->
+                                <div id="player-hero-sub1" class="text-xs sm:text-sm font-semibold text-white/95 keep-white truncate">
+                                    Hit% 0.0%
+                                </div>
+                                <div id="player-hero-sub2" class="text-[11px] font-medium text-white/75 keep-white mt-1 flex items-center justify-center gap-1.5 truncate">
+                                    <svg class="w-3.5 h-3.5 opacity-80 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 18 2.5-6.5L19.5 12 3 3z"/></svg>
+                                    <span id="player-hero-darts-info" class="keep-white">0</span>
+                                </div>
+                            </div>
+
+                            <!-- Attached Dark Turn History List -->
+                            <div class="bg-cardbg border-t border-black/30 px-3 py-2.5">
+                                <div class="max-h-[190px] min-h-[84px] overflow-y-auto custom-scroll pr-0.5">
+                                    <table class="w-full text-[11px] font-mono text-left">
+                                        <tbody id="live-round-tbody" class="divide-y divide-white/[0.05] text-slate-300">
+                                            <!-- Filled dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compact Around-the-World Sequence Bar (Only visible in Around mode) -->
+                        <div id="around-roadmap-container" class="hidden bg-cardbg rounded-xl border border-white/[0.07] px-3 py-2">
+                            <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono text-slate-400">
+                                <span class="uppercase tracking-wider font-semibold text-slate-300">Reihenfolge</span>
+                                <span id="around-roadmap-progress-text">1 / 21</span>
+                            </div>
+                            <div id="around-roadmap-pills" class="flex items-center gap-1 overflow-x-auto pb-0.5 font-mono text-[10px] custom-scroll"></div>
+                        </div>
+                    </div>
+
+                    <!-- Board Column: 3-Dart Bar (centered right over Board) + Giant Board + Bottom Bar -->
+                    <div class="flex flex-col items-center justify-between lg:h-full w-full lg:w-auto gap-2 order-1 lg:order-2 py-0.5">
+
+                        <!-- Top: 3-Dart Turn Bar (100% horizontally centered above the Dartboard) -->
+                        <div class="w-full max-w-[680px] bg-cardbg rounded-xl border border-white/[0.07] h-12 sm:h-13 flex items-stretch overflow-hidden shadow-xl shrink-0">
                             <!-- Dart 1 -->
                             <button type="button" onclick="openDartCorrectionModal(0)" id="dart-slot-0" class="dart-slot flex-1 flex flex-col items-center justify-center border-r border-white/[0.05] hover:bg-white/[0.04] transition-all cursor-pointer px-2 relative" title="Dart 1 korrigieren">
                                 <svg class="slot-dart-svg w-11 h-3.5 text-white/85" viewBox="0 0 64 16" fill="currentColor">
@@ -588,88 +577,22 @@
                                 <span id="active-round-points" class="text-xl sm:text-2xl font-black font-sans text-white tabular-nums">0</span>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Right: Minimal Board Status & Settings -->
-                    <div class="hidden lg:flex lg:col-span-3 items-center justify-end gap-2">
-                        <button type="button" onclick="openSettingsModal()" id="ingame-status-pill" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-cardbg/80 border border-white/[0.08] hover:border-white/20 text-xs text-slate-300 transition-all" title="Board-Status & Einstellungen">
-                            <span id="ingame-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span id="ingame-status-text" class="font-medium text-[11px]">Board Aktiv</span>
-                        </button>
-                        <button type="button" onclick="openSettingsModal()" class="w-8 h-8 rounded-lg bg-cardbg/80 hover:bg-white/10 border border-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center transition-all" title="Einstellungen">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Main Arena: Left Autodarts Player Card + Center Large Freestanding Board -->
-                <div class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14 my-auto py-1">
-
-                    <!-- Left Column: Autodarts Signature Player Score Card + Attached Mini History -->
-                    <div class="w-full max-w-[460px] lg:w-[270px] xl:w-[290px] shrink-0 flex flex-col gap-2.5 order-2 lg:order-1">
-                        <div class="rounded-2xl overflow-hidden shadow-2xl border border-white/[0.08] bg-cardbg">
-                            <!-- Top Purple/Pink Gradient Hero -->
-                            <div id="player-hero-card" class="ad-player-gradient px-5 py-5 text-center transition-all duration-300">
-                                <button type="button" onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/45 hover:bg-black/60 text-white keep-white text-xs font-display font-bold uppercase tracking-wider transition-colors" title="Spielername anpassen">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                    <span id="ingame-player-name" class="keep-white">P4DI</span>
-                                </button>
-
-                                <!-- Giant Primary Value + Dark Context Pill -->
-                                <div class="flex items-center justify-center gap-2.5 mt-3 mb-2">
-                                    <span id="player-hero-value" class="text-6xl sm:text-7xl font-black text-white keep-white tracking-tight leading-none tabular-nums">20</span>
-                                    <span id="player-hero-pill" class="px-2 py-0.5 rounded-md bg-black/55 text-white keep-white font-mono font-bold text-xs sm:text-sm tabular-nums">1/10</span>
-                                </div>
-
-                                <!-- Concise Sub-Metrics (Hit%, Checkout Guide, or Safe-Zone) -->
-                                <div id="player-hero-sub1" class="text-xs sm:text-sm font-semibold text-white/95 keep-white truncate">
-                                    Hit% 0.0%
-                                </div>
-                                <div id="player-hero-sub2" class="text-[11px] font-medium text-white/75 keep-white mt-1 flex items-center justify-center gap-1.5 truncate">
-                                    <svg class="w-3.5 h-3.5 opacity-80 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3l7.5 18 2.5-6.5L19.5 12 3 3z"/></svg>
-                                    <span id="player-hero-darts-info" class="keep-white">0</span>
-                                </div>
-                            </div>
-
-                            <!-- Attached Dark Turn History List -->
-                            <div class="bg-cardbg border-t border-black/30 px-3 py-2.5">
-                                <div class="max-h-[168px] min-h-[76px] overflow-y-auto custom-scroll pr-0.5">
-                                    <table class="w-full text-[11px] font-mono text-left">
-                                        <tbody id="live-round-tbody" class="divide-y divide-white/[0.05] text-slate-300">
-                                            <!-- Filled dynamically -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Compact Around-the-World Sequence Bar (Only visible in Around mode) -->
-                        <div id="around-roadmap-container" class="hidden bg-cardbg rounded-xl border border-white/[0.07] px-3 py-2">
-                            <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono text-slate-400">
-                                <span class="uppercase tracking-wider font-semibold text-slate-300">Reihenfolge</span>
-                                <span id="around-roadmap-progress-text">1 / 21</span>
-                            </div>
-                            <div id="around-roadmap-pills" class="flex items-center gap-1 overflow-x-auto pb-0.5 font-mono text-[10px] custom-scroll"></div>
-                        </div>
-                    </div>
-
-                    <!-- Center Column: Freestanding Large SVG Dartboard + Slim Bottom Control Bar -->
-                    <div class="flex flex-col items-center justify-center w-full max-w-[540px] order-1 lg:order-2">
-                        <div class="relative w-full flex items-center justify-center">
-                            <!-- Floating Top-Left Smart-Zoom Icon Button (Autodarts Camera/View Style) -->
-                            <button type="button" id="board-zoom-btn" onclick="toggleBoardZoom()" class="absolute top-0 left-0 sm:left-2 z-20 h-8 px-2.5 rounded-lg border border-adblue/70 bg-[#0b1833]/90 hover:bg-adblue/25 text-slate-200 text-[11px] font-medium flex items-center gap-1.5 transition-all shadow-md" title="Smart-Zoom umschalten (Taste Z)">
-                                <svg class="w-3.5 h-3.5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                                <span id="board-zoom-state" class="text-[10px] font-mono font-semibold text-slate-300">An</span>
+                        <!-- Middle: Giant Full-Height SVG Dartboard -->
+                        <div class="relative flex items-center justify-center my-auto">
+                            <!-- Clean Icon-Only Smart-Zoom Button (Autodarts Top-Left Board Position) -->
+                            <button type="button" id="board-zoom-btn" onclick="toggleBoardZoom()" class="absolute top-1 left-1 z-20 w-9 h-8 rounded-lg border border-adblue/70 bg-[#0b1833]/90 hover:bg-adblue/25 text-slate-200 flex items-center justify-center transition-all shadow-md" title="Smart-Zoom umschalten (Taste Z)">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                             </button>
 
                             <!-- Subtle Floating Takeout Pill (Top-Right of Board when round finished) -->
-                            <div id="takeout-pill-indicator" class="hidden absolute top-0 right-0 sm:right-2 z-20 h-8 px-3 rounded-lg border border-amber-400/40 bg-amber-500/15 text-amber-300 text-xs font-semibold items-center gap-1.5 shadow-md">
+                            <div id="takeout-pill-indicator" class="hidden absolute top-1 right-1 z-20 h-8 px-3 rounded-lg border border-amber-400/40 bg-amber-500/15 text-amber-300 text-xs font-semibold items-center gap-1.5 shadow-md">
                                 <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                                 <span>Darts ziehen</span>
                             </div>
 
-                            <!-- Large Freestanding SVG Dartboard -->
-                            <div class="relative w-full max-w-[430px] sm:max-w-[490px] xl:max-w-[525px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
+                            <!-- Large Freestanding SVG Dartboard utilizing full monitor height -->
+                            <div class="relative w-[min(88vw,480px)] sm:w-[min(84vw,580px)] lg:w-[min(78vh,64vw)] max-w-[820px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
                                 <svg id="dartboard-svg" viewBox="-220 -220 440 440" class="w-full h-full board-rim-ready transition-all duration-300">
                                     <!-- Base board rendered via JS -->
                                 </svg>
@@ -679,21 +602,12 @@
                             </div>
                         </div>
 
-                        <!-- Slim Autodarts Bottom Control Bar -->
-                        <div class="w-full max-w-[525px] mt-2.5 bg-[#121d38]/90 border border-white/[0.07] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 shadow-lg">
-                            <!-- Left Utility Icons -->
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <button type="button" id="bottom-zoom-btn" onclick="toggleBoardZoom()" class="w-8 h-8 rounded-lg bg-adblue text-white keep-white flex items-center justify-center transition-all shrink-0" title="Smart-Zoom ein/aus (Z)">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
-                                </button>
-                                <button type="button" onclick="resetBoardViaApi()" class="w-8 h-8 rounded-lg bg-[#0d1528] hover:bg-white/10 border border-adblue/40 text-slate-300 hover:text-white flex items-center justify-center transition-all shrink-0" title="Autodarts Board Reset (R)">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                                </button>
-                                <span id="live-coords-text" class="text-[11px] font-mono text-slate-400 truncate ml-1.5 hidden sm:inline"></span>
-                            </div>
+                        <!-- Bottom: Sleek Autodarts Bottom Control Bar anchored under the Board -->
+                        <div class="w-full max-w-[680px] bg-[#121f3d]/90 border border-white/[0.08] rounded-xl px-3 py-2 flex items-center justify-between gap-3 shadow-lg shrink-0">
+                            <span id="live-coords-text" class="text-[11px] font-mono text-slate-400 truncate"></span>
 
                             <!-- Right Turn Controls: Undo + Weiter -->
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-2 shrink-0 ml-auto">
                                 <button type="button" onclick="undoLastDart()" class="w-9 h-8 rounded-lg bg-[#0d1528] hover:bg-white/10 border border-adblue/50 text-slate-200 hover:text-white flex items-center justify-center transition-all" title="Letzten Dart rückgängig (U / Backspace)">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
                                 </button>
@@ -1259,12 +1173,6 @@
             </div>
 
             <div class="mt-4 space-y-4 text-xs sm:text-sm">
-                <!-- Player Name -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Spielername (Anzeige im Spiel)</label>
-                    <input type="text" id="setting-player-name" maxlength="20" value="P4DI" placeholder="P4DI" class="w-full bg-panelbg border border-white/10 rounded-lg px-3 py-2 font-display font-bold tracking-wider uppercase text-white text-sm focus:outline-none focus:border-adblue">
-                </div>
-
                 <!-- Board Connection Status & Direct Control Box -->
                 <div class="bg-panelbg rounded-xl p-4 border border-white/[0.07] space-y-2.5">
                     <div class="flex items-center justify-between">
@@ -1301,12 +1209,30 @@
                     </p>
                 </div>
 
+                <!-- Language & Theme Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-panelbg rounded-xl p-3 border border-white/[0.07]">
+                        <span class="block text-xs font-semibold text-slate-300 mb-2">Sprache</span>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="setting-lang-de" onclick="applyLanguage('de')" class="py-1.5 rounded-lg text-xs font-semibold border transition-all">Deutsch</button>
+                            <button type="button" id="setting-lang-en" onclick="applyLanguage('en')" class="py-1.5 rounded-lg text-xs font-semibold border transition-all">English</button>
+                        </div>
+                    </div>
+                    <div class="bg-panelbg rounded-xl p-3 border border-white/[0.07]">
+                        <span class="block text-xs font-semibold text-slate-300 mb-2">Ansicht</span>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="setting-theme-dark" onclick="applyTheme('dark')" class="py-1.5 rounded-lg text-xs font-semibold border transition-all">Dunkel</button>
+                            <button type="button" id="setting-theme-light" onclick="applyTheme('light')" class="py-1.5 rounded-lg text-xs font-semibold border transition-all">Hell</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Git / GitHub Version & Update Checker -->
                 <div id="settings-update-section" class="bg-panelbg rounded-xl p-4 border border-white/[0.07] space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-semibold text-slate-300">Version & Updates</span>
-                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.0</span>
+                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.1</span>
                         </div>
                         <button type="button" id="btn-check-updates" onclick="checkForAppUpdates(true)" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
                             Prüfen
@@ -1341,7 +1267,7 @@
         // THROWLAB FOR AUTODARTS - LOCAL ENGINE & AUTODARTS INTEGRATION
         // =========================================================================
 
-        const APP_VERSION = '1.4.0';
+        const APP_VERSION = '1.4.1';
 
         function getDefaultHost() {
             const saved = localStorage.getItem('autodarts_host');
@@ -1355,17 +1281,8 @@
         let config = {
             host: getDefaultHost(),
             pollIntervalMs: 180,
-            boardZoom: localStorage.getItem('autodarts_board_zoom') !== 'false',
-            playerName: (localStorage.getItem('throwlab_player_name') || 'P4DI').trim() || 'P4DI'
+            boardZoom: localStorage.getItem('autodarts_board_zoom') !== 'false'
         };
-
-        function applyPlayerNameUI() {
-            const pName = (config.playerName || 'P4DI').toUpperCase();
-            const hdrEl = document.getElementById('header-player-name');
-            const gameEl = document.getElementById('ingame-player-name');
-            if (hdrEl) hdrEl.textContent = pName;
-            if (gameEl) gameEl.textContent = pName;
-        }
 
         // Safe helper since #turn-banner was removed per user request
         function setTurnStatus(icon, title, subtitle) {
@@ -1976,30 +1893,8 @@
             document.getElementById('modal-info').classList.add('hidden');
         }
 
-        function toggleHeaderMenu(e) {
-            if (e) e.stopPropagation();
-            const menu = document.getElementById('header-quick-menu');
-            if (menu) menu.classList.toggle('hidden');
-        }
-
-        function closeHeaderMenu() {
-            const menu = document.getElementById('header-quick-menu');
-            if (menu) menu.classList.add('hidden');
-        }
-
-        document.addEventListener('click', (e) => {
-            const menu = document.getElementById('header-quick-menu');
-            const btn = document.getElementById('header-menu-btn');
-            if (!menu || menu.classList.contains('hidden')) return;
-            if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
-                menu.classList.add('hidden');
-            }
-        });
-
         function openSettingsModal(focusSection = null) {
             document.getElementById('setting-host-input').value = config.host;
-            const pInput = document.getElementById('setting-player-name');
-            if (pInput) pInput.value = config.playerName || 'P4DI';
             document.getElementById('modal-settings').classList.remove('hidden');
             testAutodartsConnection();
             if (focusSection === 'update') {
@@ -2020,13 +1915,6 @@
             if (rawHost) {
                 config.host = rawHost.replace(/\/+$/, '');
                 localStorage.setItem('autodarts_host', config.host);
-            }
-            const pInput = document.getElementById('setting-player-name');
-            if (pInput) {
-                const rawName = pInput.value.trim() || 'P4DI';
-                config.playerName = rawName;
-                localStorage.setItem('throwlab_player_name', rawName);
-                applyPlayerNameUI();
             }
             closeSettingsModal();
             fetchAutodartsState();
@@ -2346,7 +2234,7 @@
             }
             if (mainEl) {
                 mainEl.className = active
-                    ? 'flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col'
+                    ? 'flex-1 w-full lg:h-screen lg:overflow-hidden px-3 sm:px-6 py-2 flex flex-col'
                     : 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col';
             }
         }
@@ -2785,29 +2673,40 @@
             setTurnStatus('🎯', `Aufnahme beendet: ${roundPoints} Pkt`, 'Darts antippen für Korrektur • Darts ziehen für nächste Aufnahme');
         }
 
+        let lastLiveRimMode = 'green';
+
         function updateBoardEdgeGlow(mode) {
-            const el = document.getElementById('board-edge-glow');
             const svgBoard = document.getElementById('dartboard-svg');
+            const outerRim = document.getElementById('outer-cabinet-rim');
             const takeoutPill = document.getElementById('takeout-pill-indicator');
 
-            if (el) {
-                el.classList.remove('edge-glow-green', 'edge-glow-yellow', 'edge-glow-red');
-                if (gameState.isActive) {
-                    if (mode === 'green') el.classList.add('edge-glow-green');
-                    else if (mode === 'yellow') el.classList.add('edge-glow-yellow');
-                    else if (mode === 'red') el.classList.add('edge-glow-red');
-                }
+            if (mode === 'green' || mode === 'red') {
+                lastLiveRimMode = mode;
             }
+            const effectiveMode = (mode === 'none') ? lastLiveRimMode : mode;
 
             if (svgBoard) {
                 svgBoard.classList.remove('board-rim-ready', 'board-rim-takeout', 'board-rim-offline');
-                if (mode === 'yellow') svgBoard.classList.add('board-rim-takeout');
-                else if (mode === 'red') svgBoard.classList.add('board-rim-offline');
+                if (effectiveMode === 'yellow') svgBoard.classList.add('board-rim-takeout');
+                else if (effectiveMode === 'red') svgBoard.classList.add('board-rim-offline');
                 else svgBoard.classList.add('board-rim-ready');
             }
 
+            if (outerRim) {
+                if (effectiveMode === 'red') {
+                    outerRim.setAttribute('stroke', '#ef4444');
+                    outerRim.setAttribute('stroke-opacity', '0.85');
+                } else if (effectiveMode === 'yellow') {
+                    outerRim.setAttribute('stroke', '#facc15');
+                    outerRim.setAttribute('stroke-opacity', '0.85');
+                } else {
+                    outerRim.setAttribute('stroke', '#4ade80');
+                    outerRim.setAttribute('stroke-opacity', '0.6');
+                }
+            }
+
             if (takeoutPill) {
-                if (gameState.isActive && mode === 'yellow') {
+                if (gameState.isActive && effectiveMode === 'yellow') {
                     takeoutPill.classList.remove('hidden');
                     takeoutPill.classList.add('flex');
                 } else {
@@ -4430,7 +4329,7 @@
 
                 const wireOuter = polarToSvg(RADII.doubleOuter, a1);
                 const wireInner = polarToSvg(RADII.outerBull, a1);
-                html += `<line x1="${wireInner.x.toFixed(2)}" y1="${wireInner.y.toFixed(2)}" x2="${wireOuter.x.toFixed(2)}" y2="${wireOuter.y.toFixed(2)}" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.55" />`;
+                html += `<line x1="${wireInner.x.toFixed(2)}" y1="${wireInner.y.toFixed(2)}" x2="${wireOuter.x.toFixed(2)}" y2="${wireOuter.y.toFixed(2)}" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.35" class="board-wire" />`;
 
                 const numPos = polarToSvg(RADII.numberRing, centerAngle);
                 html += `<text data-num-label="${num}" x="${numPos.x.toFixed(2)}" y="${(numPos.y + 5.8).toFixed(2)}" text-anchor="middle" fill="#9ca3af" font-family="Barlow Condensed, Inter, sans-serif" font-weight="700" font-size="18">${num}</text>`;
@@ -4442,10 +4341,11 @@
             `;
 
             [RADII.tripleInner, RADII.tripleOuter, RADII.doubleInner, RADII.doubleOuter].forEach(r => {
-                html += `<circle cx="0" cy="0" r="${r.toFixed(2)}" fill="none" stroke="#94a3b8" stroke-width="0.65" stroke-opacity="0.55" />`;
+                html += `<circle cx="0" cy="0" r="${r.toFixed(2)}" fill="none" stroke="#94a3b8" stroke-width="0.65" stroke-opacity="0.35" class="board-wire" />`;
             });
 
             svg.innerHTML = html;
+            updateBoardEdgeGlow(lastLiveRimMode);
 
             svg.querySelectorAll('.board-seg').forEach(el => {
                 el.style.cursor = 'pointer';
@@ -4541,15 +4441,26 @@
             }
         }
 
-        // Autodarts-style board illumination (Screenshot 5 & 6 match)
+        // True-Color Board Illumination: preserves dark+red vs cream+green dartboard segments
         function highlightSvgTarget(targetNum, mode) {
             const svg = document.getElementById('dartboard-svg');
             if (!svg) return;
 
+            const allActiveClasses = [
+                'board-highlighted',
+                'active-target-single-dark',
+                'active-target-single-light',
+                'active-target-ring-red',
+                'active-target-ring-green',
+                'active-sector-supporting',
+                'board-dimmed'
+            ];
+
             if (mode === 'ladder') {
                 svg.querySelectorAll('.board-seg').forEach(p => {
-                    p.classList.remove('glow-target', 'board-highlighted', 'active-target-single-dark', 'active-target-single-light', 'active-sector-supporting', 'board-dimmed');
+                    p.classList.remove(...allActiveClasses);
                 });
+                svg.querySelectorAll('.board-wire').forEach(w => w.setAttribute('stroke-opacity', '0.45'));
                 svg.querySelectorAll('[data-num-label]').forEach(t => {
                     t.setAttribute('fill', '#9ca3af');
                     t.setAttribute('font-size', '18');
@@ -4559,15 +4470,73 @@
             }
 
             svg.querySelectorAll('.board-seg').forEach(p => {
-                p.classList.remove('glow-target', 'board-highlighted', 'active-target-single-dark', 'active-target-single-light', 'active-sector-supporting');
+                p.classList.remove(...allActiveClasses);
                 p.classList.add('board-dimmed');
             });
+            svg.querySelectorAll('.board-wire').forEach(w => w.setAttribute('stroke-opacity', '0.18'));
 
             svg.querySelectorAll('[data-num-label]').forEach(t => {
-                t.setAttribute('fill', '#6b7280');
+                t.setAttribute('fill', '#4b5563');
                 t.setAttribute('font-size', '18');
                 t.setAttribute('font-weight', '700');
             });
+
+            const applyTrueSectorHighlight = (num, doubleOnly = false) => {
+                if (num === 25) {
+                    const bullInner = svg.querySelector('[data-num="25"][data-bed="D"]');
+                    const bullOuter = svg.querySelector('[data-num="25"][data-bed="S"]');
+                    if (bullInner) {
+                        bullInner.classList.remove('board-dimmed');
+                        bullInner.classList.add('board-highlighted', 'active-target-ring-red');
+                    }
+                    if (bullOuter) {
+                        bullOuter.classList.remove('board-dimmed');
+                        bullOuter.classList.add('board-highlighted');
+                        if (doubleOnly) {
+                            bullOuter.classList.add('active-sector-supporting');
+                        } else {
+                            bullOuter.classList.add('active-target-ring-green');
+                        }
+                    }
+                    return;
+                }
+
+                const idx = SECTOR_ORDER.indexOf(num);
+                const isDarkSector = (idx !== -1 && idx % 2 === 0);
+                const ringClass = isDarkSector ? 'active-target-ring-red' : 'active-target-ring-green';
+                const singleClass = isDarkSector ? 'active-target-single-dark' : 'active-target-single-light';
+
+                if (doubleOnly) {
+                    svg.querySelectorAll(`[data-num="${num}"]`).forEach(seg => {
+                        const bed = seg.getAttribute('data-bed');
+                        if (bed === 'D') {
+                            seg.classList.remove('board-dimmed');
+                            seg.classList.add('board-highlighted', ringClass);
+                        } else if (bed === 'S') {
+                            seg.classList.remove('board-dimmed');
+                            seg.classList.add('active-sector-supporting');
+                        }
+                    });
+                } else {
+                    svg.querySelectorAll(`[data-num="${num}"]`).forEach(seg => {
+                        seg.classList.remove('board-dimmed');
+                        seg.classList.add('board-highlighted');
+                        const bed = seg.getAttribute('data-bed');
+                        if (bed === 'S') {
+                            seg.classList.add(singleClass);
+                        } else {
+                            seg.classList.add(ringClass);
+                        }
+                    });
+                }
+
+                const label = svg.querySelector(`[data-num-label="${num}"]`);
+                if (label) {
+                    label.setAttribute('fill', '#ffffff');
+                    label.setAttribute('font-size', '21');
+                    label.setAttribute('font-weight', '800');
+                }
+            };
 
             if (mode === 'neverending') {
                 const rem = gameState.roundRemaining || neverEndingConfig.startScore;
@@ -4583,26 +4552,7 @@
                         safeNums.add(rem === 50 ? 25 : rem / 2);
                     }
                 }
-                safeNums.forEach(n => {
-                    const idx = SECTOR_ORDER.indexOf(n);
-                    const isDarkSector = (idx !== -1 && idx % 2 === 0);
-                    svg.querySelectorAll(`[data-num="${n}"]`).forEach(s => {
-                        s.classList.remove('board-dimmed');
-                        s.classList.add('board-highlighted');
-                        const bed = s.getAttribute('data-bed');
-                        if (n !== 25 && bed === 'S') {
-                            s.classList.add(isDarkSector ? 'active-target-single-dark' : 'active-target-single-light');
-                        } else if (bed === 'D' || bed === 'T' || n === 25) {
-                            s.classList.add('glow-target');
-                        }
-                    });
-                    const lbl = svg.querySelector(`[data-num-label="${n}"]`);
-                    if (lbl) {
-                        lbl.setAttribute('fill', '#f8fafc');
-                        lbl.setAttribute('font-size', '20');
-                        lbl.setAttribute('font-weight', '800');
-                    }
-                });
+                safeNums.forEach(n => applyTrueSectorHighlight(n, false));
                 return;
             }
 
@@ -4613,14 +4563,20 @@
                     targetNum = tObj.num;
                 } else if (tObj.type === 'any_double') {
                     svg.querySelectorAll('[data-bed="D"]').forEach(s => {
+                        const n = parseInt(s.getAttribute('data-num'), 10);
+                        const idx = SECTOR_ORDER.indexOf(n);
+                        const isDark = (n === 25) || (idx !== -1 && idx % 2 === 0);
                         s.classList.remove('board-dimmed');
-                        s.classList.add('glow-target', 'board-highlighted');
+                        s.classList.add('board-highlighted', isDark ? 'active-target-ring-red' : 'active-target-ring-green');
                     });
                     return;
                 } else if (tObj.type === 'any_triple') {
                     svg.querySelectorAll('[data-bed="T"]').forEach(s => {
+                        const n = parseInt(s.getAttribute('data-num'), 10);
+                        const idx = SECTOR_ORDER.indexOf(n);
+                        const isDark = (idx !== -1 && idx % 2 === 0);
                         s.classList.remove('board-dimmed');
-                        s.classList.add('glow-target', 'board-highlighted');
+                        s.classList.add('board-highlighted', isDark ? 'active-target-ring-red' : 'active-target-ring-green');
                     });
                     return;
                 } else if (tObj.type === 'bull') {
@@ -4637,57 +4593,7 @@
                 }
             }
 
-            if (targetNum === 25) {
-                const bullInner = svg.querySelector('[data-num="25"][data-bed="D"]');
-                const bullOuter = svg.querySelector('[data-num="25"][data-bed="S"]');
-                if (bullInner) {
-                    bullInner.classList.remove('board-dimmed');
-                    bullInner.classList.add('board-highlighted', 'glow-target');
-                }
-                if (bullOuter) {
-                    bullOuter.classList.remove('board-dimmed');
-                    bullOuter.classList.add('board-highlighted');
-                    if (isDoubleOnlyMode) {
-                        bullOuter.classList.add('active-sector-supporting');
-                    } else {
-                        bullOuter.classList.add('glow-target');
-                    }
-                }
-                return;
-            }
-
-            const idx = SECTOR_ORDER.indexOf(targetNum);
-            const isDarkSector = (idx !== -1 && idx % 2 === 0);
-
-            if (isDoubleOnlyMode) {
-                // Match Autodarts Screenshot 6: clean lime-green double segment highlight
-                const doubleSeg = svg.querySelector(`[data-num="${targetNum}"][data-bed="D"]`);
-                if (doubleSeg) {
-                    doubleSeg.classList.remove('board-dimmed');
-                    doubleSeg.classList.add('glow-target', 'board-highlighted');
-                }
-            } else {
-                // Match Autodarts Screenshot 5: cream-yellow wedge + lime-green double & triple rings
-                const targetSegs = svg.querySelectorAll(`[data-num="${targetNum}"]`);
-                targetSegs.forEach(seg => {
-                    seg.classList.remove('board-dimmed');
-                    seg.classList.add('board-highlighted');
-
-                    const bed = seg.getAttribute('data-bed');
-                    if (bed === 'S') {
-                        seg.classList.add(isDarkSector ? 'active-target-single-dark' : 'active-target-single-light');
-                    } else {
-                        seg.classList.add('glow-target');
-                    }
-                });
-            }
-
-            const label = svg.querySelector(`[data-num-label="${targetNum}"]`);
-            if (label) {
-                label.setAttribute('fill', '#ffffff');
-                label.setAttribute('font-size', '21');
-                label.setAttribute('font-weight', '800');
-            }
+            applyTrueSectorHighlight(targetNum, isDoubleOnlyMode);
         }
 
         // =========================================================================
@@ -4702,8 +4608,7 @@
         function applyBoardZoomView() {
             const svg = document.getElementById('dartboard-svg');
             const overlay = document.getElementById('darts-overlay-svg');
-            const btnState = document.getElementById('board-zoom-state');
-            const bottomZoomBtn = document.getElementById('bottom-zoom-btn');
+            const zoomBtn = document.getElementById('board-zoom-btn');
 
             if (!svg || !overlay) return;
 
@@ -4713,18 +4618,13 @@
                 (gameState.currentTarget.type === 'any_double' || gameState.currentTarget.type === 'any_triple')
             );
 
-            if (bottomZoomBtn) {
-                bottomZoomBtn.className = config.boardZoom
-                    ? 'w-8 h-8 rounded-lg bg-adblue text-white keep-white flex items-center justify-center transition-all shrink-0'
-                    : 'w-8 h-8 rounded-lg bg-[#0d1528] hover:bg-white/10 border border-adblue/40 text-slate-400 hover:text-white flex items-center justify-center transition-all shrink-0';
+            if (zoomBtn) {
+                zoomBtn.className = config.boardZoom
+                    ? 'absolute top-1 left-1 z-20 w-9 h-8 rounded-lg border border-adblue bg-adblue text-white keep-white flex items-center justify-center transition-all shadow-md'
+                    : 'absolute top-1 left-1 z-20 w-9 h-8 rounded-lg border border-adblue/60 bg-[#0b1833]/90 hover:bg-adblue/25 text-slate-300 hover:text-white flex items-center justify-center transition-all shadow-md';
             }
 
             if (config.boardZoom && gameState.isActive && gameState.mode !== 'ladder' && gameState.mode !== 'neverending' && !isHalveItAnyRing) {
-                if (btnState) {
-                    btnState.textContent = 'Zoom An';
-                    btnState.className = 'text-[10px] font-mono font-semibold text-blue-300';
-                }
-
                 const target = gameState.currentTarget;
                 let centerPt = { x: 0, y: 0 };
 
@@ -4759,15 +4659,6 @@
                 svg.setAttribute('viewBox', `${minX} ${minY} ${zoomBox} ${zoomBox}`);
                 overlay.setAttribute('viewBox', `${minX} ${minY} ${zoomBox} ${zoomBox}`);
             } else {
-                if (btnState) {
-                    if (config.boardZoom && (gameState.mode === 'ladder' || gameState.mode === 'neverending' || isHalveItAnyRing)) {
-                        btnState.textContent = 'Vollbild';
-                        btnState.className = 'text-[10px] font-mono font-semibold text-slate-300';
-                    } else {
-                        btnState.textContent = config.boardZoom ? 'Zoom An' : 'Zoom Aus';
-                        btnState.className = config.boardZoom ? 'text-[10px] font-mono font-semibold text-blue-300' : 'text-[10px] font-mono text-slate-400';
-                    }
-                }
                 svg.setAttribute('viewBox', '-220 -220 440 440');
                 overlay.setAttribute('viewBox', '-220 -220 440 440');
             }
@@ -4951,61 +4842,44 @@
             const pill = document.getElementById('status-pill');
             const inDot = document.getElementById('ingame-status-dot');
             const inTxt = document.getElementById('ingame-status-text');
-            const stoppedBanner = document.getElementById('board-stopped-banner');
-            const headerStartBtn = document.getElementById('header-btn-start-board');
+            const inPill = document.getElementById('ingame-status-pill');
 
             if (!boardConn.connected) {
                 const label = t('Kameras getrennt', 'Cameras disconnected');
-                dot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+                dot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0';
                 txt.textContent = label;
-                pill.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/30 text-red-300 hover:border-red-400/60';
-                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/35 text-red-300 hover:border-red-400/60';
+                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0';
                 if (inTxt) inTxt.textContent = label;
+                if (inPill) inPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-lg bg-red-500/10 border-red-500/35 text-red-300 hover:border-red-400/60';
                 updateBoardEdgeGlow('red');
-                if (stoppedBanner) stoppedBanner.classList.add('hidden');
-                if (headerStartBtn) {
-                    headerStartBtn.classList.add('hidden');
-                    headerStartBtn.classList.remove('flex');
-                }
             } else if (isStopped || statusLower.includes('error') || statusLower.includes('calibrate')) {
                 const label = t('Board gestoppt', 'Board stopped');
-                dot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+                dot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0';
                 txt.textContent = label;
-                pill.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/30 text-red-300 hover:border-red-400/60';
-                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/35 text-red-300 hover:border-red-400/60';
+                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0';
                 if (inTxt) inTxt.textContent = label;
+                if (inPill) inPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-lg bg-red-500/10 border-red-500/35 text-red-300 hover:border-red-400/60';
                 updateBoardEdgeGlow('red');
-                if (stoppedBanner) stoppedBanner.classList.remove('hidden');
-                if (headerStartBtn) {
-                    headerStartBtn.classList.remove('hidden');
-                    headerStartBtn.classList.add('flex');
-                }
             } else if (isTakeoutSignal || (gameState.isActive && isCurrentRoundCompleted())) {
                 const label = t('Darts ziehen', 'Pull darts');
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
                 txt.textContent = label;
-                pill.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-amber-500/10 border-amber-500/30 text-amber-300 hover:border-amber-400/60';
-                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-amber-500/10 border-amber-500/35 text-amber-300 hover:border-amber-400/60';
+                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
                 if (inTxt) inTxt.textContent = label;
+                if (inPill) inPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-lg bg-amber-500/10 border-amber-500/35 text-amber-300 hover:border-amber-400/60';
                 updateBoardEdgeGlow('yellow');
-                if (stoppedBanner) stoppedBanner.classList.add('hidden');
-                if (headerStartBtn) {
-                    headerStartBtn.classList.add('hidden');
-                    headerStartBtn.classList.remove('flex');
-                }
             } else {
                 const label = t('Board aktiv', 'Board active');
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                 txt.textContent = label;
-                pill.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-white/[0.04] border-white/[0.08] text-slate-200 hover:border-white/20';
-                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-white/[0.04] border-white/[0.08] text-slate-200 hover:border-white/20';
+                if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                 if (inTxt) inTxt.textContent = label;
+                if (inPill) inPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-lg bg-cardbg/90 border-white/[0.08] text-slate-200 hover:border-white/20';
                 updateBoardEdgeGlow('green');
-                if (stoppedBanner) stoppedBanner.classList.add('hidden');
-                if (headerStartBtn) {
-                    headerStartBtn.classList.add('hidden');
-                    headerStartBtn.classList.remove('flex');
-                }
             }
 
             const apiThrows = Array.isArray(data.throws) ? data.throws : [];
@@ -5080,20 +4954,15 @@
             const pill = document.getElementById('status-pill');
             const inDot = document.getElementById('ingame-status-dot');
             const inTxt = document.getElementById('ingame-status-text');
-            const stoppedBanner = document.getElementById('board-stopped-banner');
-            const headerStartBtn = document.getElementById('header-btn-start-board');
+            const inPill = document.getElementById('ingame-status-pill');
 
-            dot.className = 'w-2 h-2 rounded-full bg-red-400';
+            dot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
             txt.textContent = 'Offline';
-            pill.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/30 text-red-400 hover:border-red-400/60';
-            if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400';
+            pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all bg-red-500/10 border-red-500/35 text-red-400 hover:border-red-400/60';
+            if (inDot) inDot.className = 'w-2 h-2 rounded-full bg-red-400 shrink-0';
             if (inTxt) inTxt.textContent = 'Offline';
+            if (inPill) inPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all shadow-lg bg-red-500/10 border-red-500/35 text-red-400 hover:border-red-400/60';
             updateBoardEdgeGlow('red');
-            if (stoppedBanner) stoppedBanner.classList.add('hidden');
-            if (headerStartBtn) {
-                headerStartBtn.classList.add('hidden');
-                headerStartBtn.classList.remove('flex');
-            }
         }
 
         async function callAutodartsBoardControl(endpointPath, method = 'POST') {
@@ -5318,7 +5187,6 @@
                     const el = document.getElementById(id);
                     if (el) el.classList.add('hidden');
                 });
-                closeHeaderMenu();
                 return;
             }
 
@@ -5363,8 +5231,16 @@
                 root.classList.remove('light');
                 root.classList.add('dark');
             }
-            const iconEl = document.getElementById('header-theme-icon');
-            if (iconEl) iconEl.textContent = (currentTheme === 'light') ? 'Light' : 'Dark';
+            const btnDark = document.getElementById('setting-theme-dark');
+            const btnLight = document.getElementById('setting-theme-light');
+            if (btnDark && btnLight) {
+                btnDark.className = (currentTheme === 'dark')
+                    ? 'py-1.5 rounded-lg text-xs font-semibold border bg-adblue border-adblue text-white keep-white transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-semibold border border-white/10 bg-cardbg text-slate-300 hover:border-white/30 transition-all';
+                btnLight.className = (currentTheme === 'light')
+                    ? 'py-1.5 rounded-lg text-xs font-semibold border bg-adblue border-adblue text-white keep-white transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-semibold border border-white/10 bg-cardbg text-slate-300 hover:border-white/30 transition-all';
+            }
         }
 
         function toggleTheme() {
@@ -5384,6 +5260,13 @@
             'Board Reset': 'Reset Board',
             'Sprache': 'Language',
             'Ansicht': 'Theme',
+            'Dunkel': 'Dark',
+            'Hell': 'Light',
+            'Board aktiv': 'Board active',
+            'Board gestoppt': 'Board stopped',
+            'Kameras getrennt': 'Cameras disconnected',
+            'Reihenfolge': 'Sequence',
+            'Prüfen': 'Check',
             'Einstellungen & Board': 'Settings & Board',
             'Verbinde...': 'Connecting...',
             'GESTOPPT': 'STOPPED',
@@ -5447,8 +5330,16 @@
             localStorage.setItem('autodarts_lang', currentLang);
             document.documentElement.lang = currentLang;
 
-            const langLabel = document.getElementById('header-lang-label');
-            if (langLabel) langLabel.textContent = (currentLang === 'en') ? 'EN' : 'DE';
+            const btnDe = document.getElementById('setting-lang-de');
+            const btnEn = document.getElementById('setting-lang-en');
+            if (btnDe && btnEn) {
+                btnDe.className = (currentLang === 'de')
+                    ? 'py-1.5 rounded-lg text-xs font-semibold border bg-adblue border-adblue text-white keep-white transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-semibold border border-white/10 bg-cardbg text-slate-300 hover:border-white/30 transition-all';
+                btnEn.className = (currentLang === 'en')
+                    ? 'py-1.5 rounded-lg text-xs font-semibold border bg-adblue border-adblue text-white keep-white transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-semibold border border-white/10 bg-cardbg text-slate-300 hover:border-white/30 transition-all';
+            }
 
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
             const nodes = [];
@@ -5480,7 +5371,6 @@
                 }
             });
 
-            applyPlayerNameUI();
             if (typeof updateCardSummaries === 'function') updateCardSummaries();
             if (gameState && gameState.isActive) {
                 updateActiveTargetBadge();
@@ -5499,7 +5389,6 @@
         // Initialize on load
         window.addEventListener('DOMContentLoaded', () => {
             applyTheme(currentTheme);
-            applyPlayerNameUI();
             renderBaseDartboard();
             highlightSvgTarget(segmentConfig.targetSegment, 'segment');
             applyBoardZoomView();

@@ -1,13 +1,12 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "date": "2026-12-04",
   "name": "ThrowLab for Autodarts",
   "repo": "https://github.com/p4d1/throwlab-for-autodarts",
   "changelog": [
-    "Komplettes Autodarts-UI-Redesign: Midnight-Navy-Hintergrund, ruhige Charcoal-Cards (#1b1e26) & Royal-Blue-Buttons (#2563eb) ohne bunte Neon-/Emoji-Überladung",
-    "Schlichtes In-Game-Layout wie in Autodarts: 3-Dart-Leiste oben mit weißen Dart-Silhouetten, kompakte Spielerkarte im Autodarts-Verlauf links & großes freistehendes Dartboard mittig",
-    "Neue untere Steuerleiste unterm Board (Smart-Zoom, Board-Reset, Undo & Weiter) sowie Tastatur-Shortcuts (Space/Enter, Backspace/U, Z, R, Esc)",
-    "Einstellbarer Spielername im Einstellungs-Menü sowie überarbeitete Statistik-Ansicht mit Modus-Filter-Pills",
-    "Never Ending: Phase 2 standardmäßig auf 'Flexibel' & Doppel-Schutz ab Rest ≤ 50"
+    "Vollbild-Board-Arena: Deutlich größeres Dartboard, 3-Dart-Leiste exakt mittig über dem Board und aufgeräumte Bodenleiste (Undo & Weiter)",
+    "Echte Dartboard-Farben bei der Zielfeld-Hervorhebung: Dunkle Segmente (z. B. 20, 18) bleiben dunkel mit rotem Doppel/Triple statt hell/grün; Inaktive Segmente treten stark in den Hintergrund",
+    "Zusammengefasster Status- & Einstellungs-Button oben rechts (ohne Spielernamen-Anzeige) sowie Icon-Only-Edit-Buttons bei den Trainingskarten",
+    "Gestopptes/Offline-Board färbt direkt den Außenring des Dartboards rot (ohne roten Browser-Rahmen und ohne doppeltes Stopped-Banner)"
   ]
 }
