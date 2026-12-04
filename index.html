@@ -129,13 +129,6 @@
             background-image: none !important;
             color: #0f172a !important;
         }
-        html.light .ad-player-gradient .text-white,
-        html.light .ad-player-gradient-danger .text-white,
-        html.light .ad-player-gradient-success .text-white,
-        html.light .bg-adblue.text-white,
-        html.light .bg-blue-600.text-white {
-            color: #ffffff !important;
-        }
         html.light .bg-darkbg,
         html.light .bg-darkbg\/95,
         html.light .bg-darkbg\/85,
@@ -159,9 +152,26 @@
         html.light .bg-cardbg\/80,
         html.light .bg-cardbg\/70,
         html.light .bg-cardbg\/60 {
-            background-color: #f8fafc !important;
+            background-color: #ffffff !important;
+        }
+        html.light .bg-\[\#121f3d\]\/90 {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.light .bg-\[\#0d1528\],
+        html.light .bg-\[\#0b1833\]\/90 {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border-color: #94a3b8 !important;
+        }
+        html.light .bg-\[\#232732\] {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
         }
         html.light .border-white\/10,
+        html.light .border-white\/15,
+        html.light .border-white\/20,
+        html.light .border-white\/\[0\.08\],
         html.light .border-white\/\[0\.07\],
         html.light .border-white\/\[0\.06\] {
             border-color: #cbd5e1 !important;
@@ -169,17 +179,45 @@
         html.light .border-white\/5 {
             border-color: #e2e8f0 !important;
         }
-        html.light .bg-white\/5 {
-            background-color: rgba(15, 23, 42, 0.04) !important;
+        html.light header .border-white {
+            border-color: #2563eb !important;
         }
+        html.light .bg-white\/\[0\.03\],
+        html.light .bg-white\/\[0\.04\],
+        html.light .bg-white\/\[0\.05\],
+        html.light .bg-white\/5 {
+            background-color: rgba(15, 23, 42, 0.05) !important;
+        }
+        html.light .bg-white\/\[0\.06\],
+        html.light .bg-white\/\[0\.07\],
+        html.light .bg-white\/\[0\.08\],
         html.light .bg-white\/10 {
-            background-color: rgba(15, 23, 42, 0.08) !important;
+            background-color: rgba(15, 23, 42, 0.09) !important;
+        }
+        html.light .hover\:bg-white\/\[0\.04\]:hover,
+        html.light .hover\:bg-white\/\[0\.06\]:hover,
+        html.light .hover\:bg-white\/\[0\.07\]:hover,
+        html.light .hover\:bg-white\/10:hover {
+            background-color: rgba(15, 23, 42, 0.1) !important;
         }
         html.light .text-white:not(.keep-white),
         html.light .text-slate-100 {
             color: #0f172a !important;
         }
+        html.light .text-white\/85:not(.keep-white) {
+            color: #334155 !important;
+        }
+        html.light .ad-player-gradient .text-white,
+        html.light .ad-player-gradient-danger .text-white,
+        html.light .ad-player-gradient-success .text-white,
+        html.light .bg-adblue,
+        html.light .bg-adblue.text-white,
+        html.light .bg-blue-600.text-white,
         html.light .keep-white {
+            color: #ffffff !important;
+        }
+        html.light .hist-mode-pill.bg-white {
+            background-color: #2563eb !important;
             color: #ffffff !important;
         }
         html.light .text-slate-200 {
@@ -193,6 +231,23 @@
         }
         html.light .text-slate-500 {
             color: #64748b !important;
+        }
+        html.light .text-emerald-300,
+        html.light .text-emerald-400 {
+            color: #047857 !important;
+        }
+        html.light .text-amber-300,
+        html.light .text-amber-400 {
+            color: #b45309 !important;
+        }
+        html.light .text-red-300,
+        html.light .text-red-400 {
+            color: #b91c1c !important;
+        }
+        html.light .text-sky-300,
+        html.light .text-sky-400,
+        html.light .text-blue-400 {
+            color: #1d4ed8 !important;
         }
         html.light .custom-scroll::-webkit-scrollbar-track {
             background: rgba(15, 23, 42, 0.04);
@@ -225,10 +280,14 @@
                                 <stop offset="100%" stop-color="#34d399"/>
                             </linearGradient>
                         </defs>
-                        <g transform="translate(128, 128)" fill="url(#hdrAdCyan)">
-                            <path d="M -56 86 L -16 40 Q 0 22 16 40 L 56 86 L 31 86 L 7 57 Q 0 49 -7 57 L -31 86 Z"/>
-                            <path d="M -56 86 L -16 40 Q 0 22 16 40 L 56 86 L 31 86 L 7 57 Q 0 49 -7 57 L -31 86 Z" transform="rotate(120)"/>
-                            <path d="M -56 86 L -16 40 Q 0 22 16 40 L 56 86 L 31 86 L 7 57 Q 0 49 -7 57 L -31 86 Z" transform="rotate(240)"/>
+                        <g transform="translate(128, 128)">
+                            <g fill="url(#hdrAdCyan)">
+                                <path d="M -56 82 L -17 41 Q 0 24 17 41 L 56 82 L 34 82 L 8 54 Q 0 46 -8 54 L -34 82 Z"/>
+                                <path d="M -56 82 L -17 41 Q 0 24 17 41 L 56 82 L 34 82 L 8 54 Q 0 46 -8 54 L -34 82 Z" transform="rotate(120)"/>
+                                <path d="M -56 82 L -17 41 Q 0 24 17 41 L 56 82 L 34 82 L 8 54 Q 0 46 -8 54 L -34 82 Z" transform="rotate(240)"/>
+                            </g>
+                            <circle cx="0" cy="0" r="33" fill="none" stroke="#38bdf8" stroke-width="10"/>
+                            <circle cx="0" cy="0" r="17" fill="none" stroke="#34d399" stroke-width="7"/>
                         </g>
                     </svg>
                 </div>
@@ -236,7 +295,7 @@
                     <span class="font-display text-xl sm:text-2xl font-extrabold tracking-wide text-white leading-none">THROWLAB</span>
                     <span class="hidden md:inline text-[10px] font-semibold uppercase tracking-widest text-slate-400">AUTODARTS</span>
                     <button type="button" onclick="openSettingsModal('update')" id="header-version-badge" title="Version & Git-Updates prüfen" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.05] hover:bg-white/10 text-slate-400 hover:text-white border border-white/[0.07] transition">
-                        v1.4.2
+                        v1.4.3
                     </button>
                     <button type="button" onclick="openSettingsModal('update')" id="header-update-pill" class="hidden items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         Update
@@ -538,7 +597,7 @@
                     </div>
 
                     <!-- Board Column: 3-Dart Bar (centered right over Board) + Giant Board + Bottom Bar -->
-                    <div class="flex flex-col items-center justify-between lg:h-full w-full lg:w-auto gap-3 lg:gap-4 order-1 lg:order-2 py-1">
+                    <div class="flex flex-col items-center justify-between lg:h-full w-full lg:w-auto gap-4 lg:gap-6 order-1 lg:order-2 py-1">
 
                         <!-- Top: 3-Dart Turn Bar (100% horizontally centered above the Dartboard) -->
                         <div class="w-full max-w-[740px] bg-cardbg rounded-xl border border-white/[0.07] h-14 sm:h-16 flex items-stretch overflow-hidden shadow-xl shrink-0">
@@ -591,8 +650,8 @@
                                 <span>Darts ziehen</span>
                             </div>
 
-                            <!-- Large Freestanding SVG Dartboard utilizing full monitor height -->
-                            <div class="relative w-[min(90vw,500px)] sm:w-[min(86vw,620px)] lg:w-[min(74vh,64vw)] xl:w-[min(76vh,66vw)] max-w-[920px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
+                            <!-- Large Freestanding SVG Dartboard utilizing full monitor height with generous breathing room -->
+                            <div class="relative w-[min(90vw,500px)] sm:w-[min(86vw,620px)] lg:w-[min(70vh,62vw)] xl:w-[min(72vh,64vw)] max-w-[920px] aspect-square flex items-center justify-center cursor-crosshair" id="dartboard-container">
                                 <svg id="dartboard-svg" viewBox="-220 -220 440 440" class="w-full h-full board-rim-ready transition-all duration-300">
                                     <!-- Base board rendered via JS -->
                                 </svg>
@@ -1232,7 +1291,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-semibold text-slate-300">Version & Updates</span>
-                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.2</span>
+                            <span id="settings-version-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">v1.4.3</span>
                         </div>
                         <button type="button" id="btn-check-updates" onclick="checkForAppUpdates(true)" class="px-2.5 py-1 rounded-lg bg-cardbg hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
                             Prüfen
@@ -1267,7 +1326,7 @@
         // THROWLAB FOR AUTODARTS - LOCAL ENGINE & AUTODARTS INTEGRATION
         // =========================================================================
 
-        const APP_VERSION = '1.4.2';
+        const APP_VERSION = '1.4.3';
 
         function getDefaultHost() {
             const saved = localStorage.getItem('autodarts_host');
@@ -2230,7 +2289,7 @@
             }
             if (mainEl) {
                 mainEl.className = active
-                    ? 'flex-1 w-full lg:h-screen lg:overflow-hidden px-3 sm:px-6 py-3 lg:py-4 flex flex-col'
+                    ? 'flex-1 w-full lg:h-screen lg:overflow-hidden px-3 sm:px-6 py-4 lg:py-6 flex flex-col'
                     : 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col';
             }
         }
