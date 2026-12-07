@@ -37,7 +37,7 @@ def read_local_version():
         with open(version_path, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"version": "1.4.5", "name": "ThrowLab for Autodarts"}
+        return {"version": "1.4.6", "name": "ThrowLab for Autodarts"}
 
 
 def is_safe_autodarts_target(url_str):
